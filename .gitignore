@@ -23,3 +23,5 @@ _logs/*
 
 # macOS
 .DS_Store
+
+/gen2by-match-voice/**
