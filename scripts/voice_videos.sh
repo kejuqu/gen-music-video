@@ -10,7 +10,7 @@ ROOT="${MUSIC_VIDEO_ROOT:-$(cd "$SCRIPT_DIR/.." && pwd)}"
 SRC_DIR="${VOICE_MUSICS_DIR:-$ROOT/voice-musics}"
 OUT_DIR="${OUTPUT_VIDEOS_DIR:-$ROOT/outputs-videos}"
 WORK_ROOT="${VOICE_WORK_DIR:-$ROOT/.voice-work}"
-ARTIST="${ARTIST:-一千柯橘}"
+ARTIST="${ARTIST:-栩灿}"
 LOG_DIR="$ROOT/_logs"
 
 DATE="${DATE:-$(date +%Y-%m-%d)}"

@@ -7,7 +7,7 @@ karaoke lyrics timed by mlx-whisper alignment.
 
 CLI:
   python scripts/render_player.py --song-wav song.wav --lyrics-txt lyrics.txt \
-      --title "歌名" --artist "一千柯橘" --output video.mp4 [--duration 15]
+      --title "歌名" --artist "栩灿" --output video.mp4 [--duration 15]
 """
 
 from __future__ import annotations
@@ -43,7 +43,7 @@ from voice_lyrics import detect_language, parse_voice_lyrics
 FPS = 30
 RPM = 33.33
 DEG_PER_FRAME = RPM * 360.0 / 60.0 / FPS
-DEFAULT_ARTIST = "一千柯橘"
+DEFAULT_ARTIST = "栩灿"
 COVER_THRESHOLD = 0.5
 
 
@@ -270,47 +270,6 @@ def note_sprites() -> list[Image.Image]:
     return [single, beamed, clef]
 
 
-def control_icons() -> dict[str, Image.Image]:
-    """Draw white transport-control icons on transparent 64px canvases."""
-    white = (255, 255, 255, 255)
-
-    def canvas() -> tuple[Image.Image, ImageDraw.ImageDraw]:
-        image = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-        return image, ImageDraw.Draw(image)
-
-    prev, draw = canvas()
-    draw.rectangle((11, 14, 15, 50), fill=white)
-    draw.polygon(((47, 14), (47, 50), (19, 32)), fill=white)
-
-    pause, draw = canvas()
-    draw.rectangle((17, 14, 27, 50), fill=white)
-    draw.rectangle((37, 14, 47, 50), fill=white)
-
-    next_icon, draw = canvas()
-    draw.polygon(((17, 14), (17, 50), (45, 32)), fill=white)
-    draw.rectangle((49, 14, 53, 50), fill=white)
-
-    shuffle, draw = canvas()
-    draw.line(((9, 18), (20, 18), (42, 46), (52, 46)), fill=white, width=4)
-    draw.line(((9, 46), (20, 46), (42, 18), (52, 18)), fill=white, width=4)
-    draw.polygon(((48, 10), (59, 18), (48, 26)), fill=white)
-    draw.polygon(((48, 38), (59, 46), (48, 54)), fill=white)
-
-    repeat, draw = canvas()
-    draw.arc((10, 11, 54, 53), start=195, end=350, fill=white, width=4)
-    draw.arc((10, 11, 54, 53), start=15, end=170, fill=white, width=4)
-    draw.polygon(((47, 8), (59, 17), (46, 24)), fill=white)
-    draw.polygon(((17, 40), (5, 47), (18, 56)), fill=white)
-
-    return {
-        "prev": prev,
-        "pause": pause,
-        "next": next_icon,
-        "shuffle": shuffle,
-        "repeat": repeat,
-    }
-
-
 def karaoke_color(
     f: float, palette: list[tuple[int, int, int]]
 ) -> tuple[int, int, int]:
@@ -434,7 +393,7 @@ def layout_lyric_zone(
     """
     if fonts is None:
         prev_font = next_font = ImageFont.truetype(ZH_FONT, 22)
-        current_font = ImageFont.truetype(ZH_FONT, 34)
+        current_font = ImageFont.truetype(ZH_FONT, 22)
     elif isinstance(fonts, dict):
         small_font = fonts.get("small")
         prev_font = fonts.get("prev", small_font)
@@ -453,14 +412,14 @@ def layout_lyric_zone(
         entries.append({"text": prev_line, "y": centers[0], "size": 22, "alpha": 70})
 
     rows = _wrap_tokens(cur_tokens, current_font, x1 - x0)
-    line_height = 44
+    line_height = 30
     current_y = centers[1] - (len(rows) - 1) * line_height / 2
     for row in rows:
         entries.append(
             {
                 "tokens": row,
                 "y": current_y,
-                "size": 34,
+                "size": 22,
                 "alpha": 255,
                 "karaoke": True,
             }
@@ -590,7 +549,6 @@ def render(
     disc_base = build_disc_base(layout)
     label_layer = build_label_layer(Image.open(cover_path), layout)
     sprites = note_sprites()
-    icons = control_icons()
     particles = NoteParticles(title, sprites, layout)
 
     title_font = ImageFont.truetype(
@@ -600,7 +558,7 @@ def render(
         ZH_FONT if _has_cjk(artist) else EN_FONT, 20
     )
     small_font = ImageFont.truetype(ZH_FONT, 22)
-    current_font = ImageFont.truetype(ZH_FONT, 34)
+    current_font = ImageFont.truetype(ZH_FONT, 22)
 
     lines = timing.get("lines", [])
     starts = [line["start"] for line in lines]
@@ -621,17 +579,9 @@ def render(
 
     prev_bars = np.zeros(layout.bar_count)
     disc_angle = 0.0
-    disc_cx, disc_cy = gc_x, gc_y
+    # disc sits above the footer text block at the card bottom
+    disc_cx, disc_cy = gc_x, gc_y - 40
     zx0, zy0, zx1, zy1 = layout.lyric_zone
-    icon_size = 34
-    controls = [
-        (icons["prev"], layout.width / 2 - 120),
-        (icons["pause"], layout.width / 2 - 17),
-        (icons["next"], layout.width / 2 + 86),
-        (icons["shuffle"], layout.width / 2 + 180),
-        (icons["repeat"], layout.width / 2 - 214),
-    ]
-    controls_y = layout.card_box[3] - 44
 
     try:
         for frame_idx in range(total_frames):
@@ -702,23 +652,15 @@ def render(
                     width=3,
                 )
 
-            # card header: title + artist
+            # card footer: title + artist beneath the disc
             draw.text(
-                (layout.width / 2, layout.card_box[1] + 54),
+                (layout.width / 2, layout.card_box[3] - 62),
                 title, font=title_font, fill=(255, 255, 255, 255), anchor="mm",
             )
             draw.text(
-                (layout.width / 2, layout.card_box[1] + 92),
+                (layout.width / 2, layout.card_box[3] - 26),
                 artist, font=artist_font, fill=(255, 255, 255, 165), anchor="mm",
             )
-
-            # transport controls
-            for icon, cx in controls:
-                sprite = icon.resize((icon_size, icon_size), Image.LANCZOS)
-                frame.alpha_composite(
-                    sprite, (int(cx - icon_size / 2), int(controls_y - icon_size / 2))
-                )
-            draw = ImageDraw.Draw(frame, "RGBA")
 
             draw_progress(draw, layout, t, song_duration)
 
