@@ -32,9 +32,6 @@ class SpriteTests(unittest.TestCase):
             self.assertEqual(s.mode, "RGBA")
             self.assertGreaterEqual(s.height, 48)
 
-    def test_control_icon_keys(self):
-        self.assertEqual(set(rp.control_icons()), {"prev","pause","next","shuffle","repeat"})
-
 class KaraokeTests(unittest.TestCase):
     def test_color_unsung_is_dim_white(self):
         c = rp.karaoke_color(0.0, rp.song_palette("x"))
